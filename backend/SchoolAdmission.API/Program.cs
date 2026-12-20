@@ -1,3 +1,5 @@
+using SchoolAdmission.API.Services;
+using SchoolAdmission.API.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using SchoolAdmission.API.Data;
 
@@ -5,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Register services
 builder.Services.AddControllers();
+builder.Services.AddScoped<ISchoolClassService, SchoolClassService>();
 builder.Services.AddOpenApi();
 
 // Configure PostgreSQL database connection
