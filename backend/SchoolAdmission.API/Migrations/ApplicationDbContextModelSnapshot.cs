@@ -22,6 +22,36 @@ namespace SchoolAdmission.API.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("SchoolAdmission.API.Models.AdmissionHold", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ClassId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("StudentId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClassId");
+
+                    b.ToTable("AdmissionHolds");
+                });
+
             modelBuilder.Entity("SchoolAdmission.API.Models.SchoolClass", b =>
                 {
                     b.Property<Guid>("Id")
@@ -41,6 +71,17 @@ namespace SchoolAdmission.API.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("SchoolClasses");
+                });
+
+            modelBuilder.Entity("SchoolAdmission.API.Models.AdmissionHold", b =>
+                {
+                    b.HasOne("SchoolAdmission.API.Models.SchoolClass", "SchoolClass")
+                        .WithMany()
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SchoolClass");
                 });
 #pragma warning restore 612, 618
         }

@@ -11,4 +11,17 @@ public class ApplicationDbContext : DbContext
     }
 
     public DbSet<SchoolClass> SchoolClasses => Set<SchoolClass>();
+
+    public DbSet<AdmissionHold> AdmissionHolds => Set<AdmissionHold>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<AdmissionHold>()
+            .HasOne(hold => hold.SchoolClass)
+            .WithMany()
+            .HasForeignKey(hold => hold.ClassId)
+            .IsRequired();
+    }
 }

@@ -8,13 +8,5 @@ public class SchoolClass
 
     public int TotalSeats { get; set; }
 
-    private int GetEnrolledStudents()
-    {
-        // Placeholder implementation - replace with actual logic
-        return 0;
-    }
-
-    public int AvailableSeats => TotalSeats - GetEnrolledStudents();
-
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
