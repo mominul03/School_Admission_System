@@ -26,7 +26,7 @@ public class SchoolClassService : ISchoolClassService
         _context.SchoolClasses.Add(schoolClass);
         await _context.SaveChangesAsync();
 
-        return MapToResponse(schoolClass);
+        return await MapToResponseAsync(schoolClass);
     }
 
     public async Task<List<ClassResponse>> GetAllClassesAsync()
@@ -35,7 +35,14 @@ public class SchoolClassService : ISchoolClassService
             .OrderBy(c => c.Name)
             .ToListAsync();
 
-        return classes.Select(MapToResponse).ToList();
+        var responses = new List<ClassResponse>();
+
+        foreach (var schoolClass in classes)
+        {
+            responses.Add(await MapToResponseAsync(schoolClass));
+        }
+
+        return responses;
     }
 
     public async Task<ClassResponse?> GetClassByIdAsync(Guid classId)
@@ -44,23 +51,32 @@ public class SchoolClassService : ISchoolClassService
             .FirstOrDefaultAsync(c => c.Id == classId);
 
         if (schoolClass == null)
-        {
             return null;
-        }
 
-        return MapToResponse(schoolClass);
+        return await MapToResponseAsync(schoolClass);
     }
 
-    private static ClassResponse MapToResponse(SchoolClass schoolClass)
+    private async Task<ClassResponse> MapToResponseAsync(SchoolClass schoolClass)
     {
+        var now = DateTime.UtcNow;
+
+        var heldSeats = await _context.AdmissionHolds.CountAsync(h =>
+            h.ClassId == schoolClass.Id &&
+            h.Status == HoldStatus.HELD &&
+            h.ExpiresAt > now);
+
+        var confirmedSeats = await _context.AdmissionHolds.CountAsync(h =>
+            h.ClassId == schoolClass.Id &&
+            h.Status == HoldStatus.CONFIRMED);
+
         return new ClassResponse
         {
             Id = schoolClass.Id,
             Name = schoolClass.Name,
             TotalSeats = schoolClass.TotalSeats,
-            HeldSeats = 0,
-            ConfirmedSeats = 0,
-            AvailableSeats = schoolClass.TotalSeats
+            HeldSeats = heldSeats,
+            ConfirmedSeats = confirmedSeats,
+            AvailableSeats = schoolClass.TotalSeats - heldSeats - confirmedSeats
         };
     }
 }
